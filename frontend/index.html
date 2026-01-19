@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Product Recommendation System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            padding: 40px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+        }
+        .input-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .results {
+            margin-top: 20px;
+        }
+        .card {
+            background: #fafafa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+        .title {
+            font-weight: bold;
+        }
+        .meta {
+            font-size: 14px;
+            color: #555;
+        }
+        .mode {
+            margin-top: 10px;
+            font-style: italic;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>AI Product Recommendation System</h1>
+
+    <div class="input-box">
+        <input id="userIdInput" type="text" placeholder="Enter User ID (or leave blank)">
+        <button onclick="getRecommendations()">Get Recommendations</button>
+    </div>
+
+    <div id="modeText" class="mode"></div>
+    <div id="results" class="results"></div>
+</div>
+
+<script>
+    async function getRecommendations() {
+        const userId = document.getElementById("userIdInput").value.trim();
+        const resultsDiv = document.getElementById("results");
+        const modeText = document.getElementById("modeText");
+
+        resultsDiv.innerHTML = "Loading...";
+        modeText.innerHTML = "";
+
+        let url = "http://127.0.0.1:8000/recommend";
+        if (userId !== "") {
+            url += "?user_id=" + encodeURIComponent(userId);
+        }
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            resultsDiv.innerHTML = "";
+
+            modeText.innerHTML = "Mode: " + data.mode;
+
+            data.recommendations.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "card";
+
+                const title = document.createElement("div");
+                title.className = "title";
+                title.innerText = item.title;
+
+                const meta = document.createElement("div");
+                meta.className = "meta";
+
+                if (item.final_score !== undefined) {
+                    meta.innerText = 
+                        "ASIN: " + item.asin +
+                        " | Score: " + item.final_score +
+                        " | Overlap: " + item.overlap +
+                        " | Rating: " + item.avg_rating;
+                } else {
+                    meta.innerText = 
+                        "ASIN: " + item.asin +
+                        " | Rating: " + item.avg_rating +
+                        " | Reviews: " + item.reviews;
+                }
+
+                card.appendChild(title);
+                card.appendChild(meta);
+                resultsDiv.appendChild(card);
+            });
+
+        } catch (error) {
+            resultsDiv.innerHTML = "Error fetching recommendations.";
+            console.error(error);
+        }
+    }
+</script>
+
+</body>
+</html>
